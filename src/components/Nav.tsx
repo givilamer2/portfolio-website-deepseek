@@ -4,9 +4,12 @@ import { navLinks, profile } from "../data/profile";
 import { useActiveSection, useScrollProgress } from "../hooks";
 import { cvUrl } from "../lib/paths";
 
-const sectionIds = navLinks
-  .filter((link) => link.href.startsWith("#"))
-  .map((link) => link.href.slice(1));
+const sectionIds = [
+  "top",
+  ...navLinks
+    .filter((link) => link.href.startsWith("#"))
+    .map((link) => link.href.slice(1)),
+];
 
 export function Nav() {
   const [menuOpen, setMenuOpen] = useState(false);

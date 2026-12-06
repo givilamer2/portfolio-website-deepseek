@@ -2,6 +2,8 @@
 
 A personal portfolio for Jiaqi Zhao: selected work, an interactive journey map and timeline, awards, and a standardised one-page CV.
 
+**Live:** https://deepseek.portfolio.jiaqiz.duckdns.org
+
 Live content is kept in one place, so the site and the CV stay in sync.
 
 ## Stack
@@ -59,9 +61,23 @@ The map points are intentionally approximate, and the Europe route is illustrati
 
 The Quality Builds screenshots are the storefront images supplied for this portfolio. Replace them if the listings change.
 
-## Deploy
+## Deployment
 
-Works as a static site on Vercel, Netlify, Cloudflare Pages, or GitHub Pages.
+The live site runs on the Oracle VM at `deepseek.portfolio.jiaqiz.duckdns.org`.
+
+Pushing to `main` builds a `linux/arm64` image in GitHub Actions and pushes it to
+`ghcr.io/givilamer2/portfolio-website-deepseek:<commit-sha>`. The deployment is
+pinned in [`givilamer2/oracle-vm`](https://github.com/givilamer2/oracle-vm):
+
+- `apps/portfolio-website-deepseek/` — the Deployment and Service
+- `clusters/prod/apps/45-portfolio-website-deepseek.yaml` — the Argo CD Application
+- `apps/ntnu-campus/templates/caddy.yaml` — the Caddy subdomain route
+
+To release a change: push to `main`, wait for the image workflow, then bump the
+image tag in `oracle-vm/apps/portfolio-website-deepseek/deployment.yaml` and push
+`oracle-vm`. Argo CD does the rest.
+
+The site can also be deployed as a plain static site:
 
 - Build command: `npm run build`
 - Output directory: `dist`
@@ -69,7 +85,7 @@ Works as a static site on Vercel, Netlify, Cloudflare Pages, or GitHub Pages.
 
 If you deploy under a sub-path (for example `https://example.com/portfolio/`), set `base` in [`vite.config.ts`](vite.config.ts) to that path. Asset and CV links already use `import.meta.env.BASE_URL`.
 
-After you know the final domain, make the social preview URL absolute in [`index.html`](index.html) (`og:image` and `twitter:image`) so link previews resolve correctly everywhere.
+The canonical URL and social preview image in [`index.html`](index.html) point at the Oracle VM domain. Update them if the site moves.
 
 ## A note on the map
 

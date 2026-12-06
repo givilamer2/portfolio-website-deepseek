@@ -62,28 +62,3 @@ jobs:
           tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-      # The k3s node pulls this image anonymously. Keep the package public so a
-      # cluster rebuild does not depend on a registry credential on the VM.
-      - name: Make the container package public
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PACKAGE: portfolio-website-deepseek
-        run: |
-          set -euo pipefail
-          for attempt in 1 2 3 4 5; do
-            code="$(curl -sS -o /tmp/visibility.json -w '%{http_code}' \
-              -X PATCH \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "https://api.github.com/user/packages/container/$PACKAGE/visibility" \
-              -d '{"visibility":"public"}')"
-            if [ "$code" = "200" ]; then
-              cat /tmp/visibility.json
-              exit 0
-            fi
-            echo "visibility attempt $attempt -> HTTP $code: $(cat /tmp/visibility.json)"
-            sleep 3
-          done
-          exit 1
